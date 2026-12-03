@@ -1,0 +1,23 @@
+services:
+  craftfair-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${CRAFTFAIR_PORT:-18258}:18258"
+    environment:
+      CRAFTFAIR_DB_PATH: /app/data/craftfair_ledger.sqlite3
+      CRAFTFAIR_PORT: "18258"
+      PYTHONPATH: /app/src
+    volumes:
+      - craftfair_data:/app/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:18258/healthz', timeout=2); assert r.status == 200"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+    restart: unless-stopped
+
+volumes:
+  craftfair_data:

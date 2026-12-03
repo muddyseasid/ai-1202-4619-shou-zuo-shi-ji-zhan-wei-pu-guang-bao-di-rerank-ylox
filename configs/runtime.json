@@ -1,0 +1,68 @@
+{
+  "service": "craftfair",
+  "title": "手作市集展位曝光保底重排",
+  "actor": "文创市集线上导览运营",
+  "mode": "diversity",
+  "http": {
+    "host": "0.0.0.0",
+    "port": 18258,
+    "endpoint": "/api/v1/booths"
+  },
+  "storage": {
+    "engine": "sqlite3-wal",
+    "env_var": "CRAFTFAIR_DB_PATH",
+    "default_path": "data/craftfair_ledger.sqlite3"
+  },
+  "domain_schema": {
+    "zone_field": "craft_genre",
+    "metric_name": "dwell_seconds",
+    "metric_unit": "sec",
+    "alt_unit": "min",
+    "alt_scale": 60.0,
+    "result_field": "booth_lineup"
+  },
+  "modules": [
+    {
+      "id": "M1",
+      "package": "fair_query",
+      "title": "手作题材词典解析",
+      "entry": "lexicon"
+    },
+    {
+      "id": "M2",
+      "package": "booth_catalog",
+      "title": "市集摊位增量签发",
+      "entry": "stage/publish/restore"
+    },
+    {
+      "id": "M3",
+      "package": "permit_status_gate",
+      "title": "许可吊销与出摊窗口",
+      "entry": "restrictions"
+    },
+    {
+      "id": "M4",
+      "package": "booth_recall",
+      "title": "题材与片区双路召回",
+      "entry": "booths"
+    },
+    {
+      "id": "M5",
+      "package": "footfall_signals",
+      "title": "停留客流双时点观测",
+      "entry": "telemetry"
+    },
+    {
+      "id": "M6",
+      "package": "quota_scheduler",
+      "title": "长尾保底与最大余额重排",
+      "entry": "booths"
+    },
+    {
+      "id": "M7",
+      "package": "exposure_ledger",
+      "title": "曝光配额回执核验",
+      "entry": "receipt/feedback"
+    }
+  ]
+}

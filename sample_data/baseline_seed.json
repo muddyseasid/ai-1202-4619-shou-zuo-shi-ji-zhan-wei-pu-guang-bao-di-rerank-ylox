@@ -1,0 +1,195 @@
+{
+  "service": "craftfair",
+  "domain_label": "文创手作市集展位导览",
+  "seeded_at": "2026-12-01T00:00:00Z",
+  "lexicon": [
+    {
+      "rule_id": "F-01",
+      "source": "柴烧茶器摊",
+      "canonical": "独立柴烧陶器手作展位",
+      "priority": 24,
+      "equiv_group": "fair-pottery",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "F-02",
+      "source": "柴烧茶器摊",
+      "canonical": "机制日用陶瓷批发位",
+      "priority": 4,
+      "equiv_group": "fair-mass",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "F-03",
+      "source": "植物蓝染布艺",
+      "canonical": "草木蓝染织物匠人展位",
+      "priority": 19,
+      "equiv_group": "fair-indigo",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    }
+  ],
+  "items": [
+    {
+      "item_id": "CRF-1901",
+      "title": "南庭A01 独立柴烧陶器手作展位 资深窑主",
+      "zone": "陶艺区",
+      "code": "STALL-A01",
+      "tags": [
+        "独立柴烧陶器手作展位",
+        "茶器",
+        "手作",
+        "南庭"
+      ],
+      "base_metric": 240.0,
+      "base_score": 0.94,
+      "exposure_pos": 1,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "CRF-1902",
+      "title": "南庭A02 独立柴烧陶器手作展位 资深茶具坊",
+      "zone": "陶艺区",
+      "code": "STALL-A02",
+      "tags": [
+        "独立柴烧陶器手作展位",
+        "茶器",
+        "手作",
+        "南庭"
+      ],
+      "base_metric": 225.0,
+      "base_score": 0.92,
+      "exposure_pos": 2,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "CRF-1903",
+      "title": "东廊B04 独立柴烧陶器手作展位 新锐陶艺师",
+      "zone": "新锐陶艺",
+      "code": "STALL-B04",
+      "tags": [
+        "独立柴烧陶器手作展位",
+        "茶器",
+        "手作",
+        "新锐"
+      ],
+      "base_metric": 210.0,
+      "base_score": 0.86,
+      "exposure_pos": 5,
+      "is_new": true,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "CRF-1904",
+      "title": "西院C02 草木蓝染织物匠人展位 新锐织染",
+      "zone": "织染区",
+      "code": "STALL-C02",
+      "tags": [
+        "草木蓝染织物匠人展位",
+        "手作",
+        "茶席",
+        "新锐"
+      ],
+      "base_metric": 195.0,
+      "base_score": 0.84,
+      "exposure_pos": 6,
+      "is_new": true,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "CRF-1905",
+      "title": "南庭A09 独立柴烧陶器手作展位 许可吊销停展",
+      "zone": "陶艺区",
+      "code": "STALL-BAN",
+      "tags": [
+        "独立柴烧陶器手作展位",
+        "茶器",
+        "手作"
+      ],
+      "base_metric": 260.0,
+      "base_score": 0.97,
+      "exposure_pos": 1,
+      "is_new": false,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "CRF-1906",
+      "title": "北轩D01 锻铜茶则手作展位 金属工艺",
+      "zone": "金工区",
+      "code": "STALL-D01",
+      "tags": [
+        "锻铜",
+        "茶器",
+        "手作",
+        "新锐"
+      ],
+      "base_metric": 205.0,
+      "base_score": 0.85,
+      "exposure_pos": 4,
+      "is_new": true,
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "restrictions": [
+    {
+      "item_id": "CRF-1905",
+      "reason": "BOOTH_PERMIT_REVOKED",
+      "win_start": "2026-01-01T00:00:00Z",
+      "win_end": "2027-01-01T00:00:00Z",
+      "suspended": true
+    }
+  ],
+  "telemetry": [
+    {
+      "item_id": "CRF-1901",
+      "value": 245.0,
+      "unit": "sec",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-01T09:00:00Z",
+      "ingested_at": "2026-12-01T09:04:00Z"
+    },
+    {
+      "item_id": "CRF-1903",
+      "value": 3.8,
+      "unit": "min",
+      "schema_ver": "v1",
+      "sampled_at": "2026-12-01T10:00:00Z",
+      "ingested_at": "2026-12-01T10:02:00Z"
+    },
+    {
+      "item_id": "CRF-1901",
+      "value": 15.0,
+      "unit": "sec",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-02T20:00:00Z",
+      "ingested_at": "2026-12-02T20:02:00Z"
+    }
+  ],
+  "queries": {
+    "normal": {
+      "text": "柴烧茶器摊 手作",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": ""
+    },
+    "dirty": {
+      "text": "柴烧茶器摊́ 茶器",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": ""
+    },
+    "zero": {
+      "text": "工业机器人机械臂展销",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": ""
+    }
+  }
+}
