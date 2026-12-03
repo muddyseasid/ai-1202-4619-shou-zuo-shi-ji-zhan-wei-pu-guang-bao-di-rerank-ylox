@@ -20,7 +20,7 @@ def resolve_crf_db_path(explicit_path: Optional[str] = None) -> Path:
 
 
 def _build_crf_schema_statements() -> Tuple[str, ...]:
-    """构造手作市集展位曝光保底重排所需的 9 张业务与版本台账表 DDL。"""
+    """构造手作市集展位曝光保底重排所需的 11 张业务与版本台账表 DDL。"""
     return (
         """
         CREATE TABLE IF NOT EXISTS crf_edition_ledger (
@@ -109,6 +109,24 @@ def _build_crf_schema_statements() -> Tuple[str, ...]:
         )
         """,
         """
+        CREATE TABLE IF NOT EXISTS crf_coldstart_ledger (
+            crf_cat_gen INTEGER NOT NULL,
+            booth_id TEXT NOT NULL,
+            crf_floor_exposures INTEGER NOT NULL,
+            crf_registered_at TEXT NOT NULL,
+            PRIMARY KEY (crf_cat_gen, booth_id)
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS crf_exposure_settlements (
+            crf_receipt_id TEXT NOT NULL,
+            crf_cat_gen INTEGER NOT NULL,
+            booth_id TEXT NOT NULL,
+            crf_settled_at TEXT NOT NULL,
+            PRIMARY KEY (crf_receipt_id, booth_id)
+        )
+        """,
+        """
         CREATE TABLE IF NOT EXISTS crf_runtime_state (
             crf_state_key TEXT PRIMARY KEY,
             crf_state_json TEXT NOT NULL,
@@ -117,6 +135,8 @@ def _build_crf_schema_statements() -> Tuple[str, ...]:
         """,
         "CREATE INDEX IF NOT EXISTS idx_crf_tel_item ON crf_telemetry_feed (booth_id, crf_sampled_at)",
         "CREATE INDEX IF NOT EXISTS idx_crf_rest_item ON crf_restriction_rules (booth_id, crf_is_blocked)",
+        "CREATE INDEX IF NOT EXISTS idx_crf_settle_gen ON crf_exposure_settlements (crf_cat_gen, booth_id)",
+        "CREATE INDEX IF NOT EXISTS idx_crf_cold_gen ON crf_coldstart_ledger (crf_cat_gen)",
     )
 
 
@@ -161,6 +181,8 @@ class FairQuotaLedger:
             "restrictions": "crf_restriction_rules",
             "telemetry_points": "crf_telemetry_feed",
             "receipts": "crf_issued_receipts",
+            "coldstart_guarantees": "crf_coldstart_ledger",
+            "exposure_settlements": "crf_exposure_settlements",
         }
         counts: Dict[str, int] = {}
         for label, tbl_name in table_map.items():

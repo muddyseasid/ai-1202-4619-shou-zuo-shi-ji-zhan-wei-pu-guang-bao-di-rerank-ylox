@@ -21,6 +21,8 @@
 | `crf_restriction_rules` | 禁售/停权独立约束表（不随目录回滚覆盖） | `PRIMARY KEY (booth_id, crf_win_start)` |
 | `crf_telemetry_feed` | 双时点（采样/到达）遥测与实验观测流水 | 索引 `(booth_id, crf_sampled_at)` |
 | `crf_issued_receipts` | 已签发回执与四维世代摘要台账 | `PRIMARY KEY (crf_receipt_id)` |
+| `crf_coldstart_ledger` | 新锐摊位冷启动保底池（按目录世代隔离的曝光下限登记） | `PRIMARY KEY (crf_cat_gen, booth_id)` |
+| `crf_exposure_settlements` | 按回执实际入选累计的曝光对账流水（同回执幂等） | `PRIMARY KEY (crf_receipt_id, booth_id)` |
 | `crf_runtime_state` | 授权凭据、Schema 版本与熔断开关状态 | `PRIMARY KEY (crf_state_key)` |
 
 ## 3. HTTP API 端点与状态码
@@ -36,6 +38,7 @@
 - `POST /api/v1/restrictions` / `POST /api/v1/grants` / `POST /api/v1/telemetry` → `200 OK`：分别推进 `restriction` / `telemetry` 世代。
 - `GET /api/v1/receipts/<receipt_id>` → `200 OK`（有效） / `409 Conflict`（世代已漂移） / `404 Not Found`。
 - `POST /api/v1/receipts/<receipt_id>/feedback` → `200 OK` / `409 Conflict`（陈旧回执拦截）。
+- `GET /api/v1/guarantee/ledger` → `200 OK`：返回当前目录世代的新锐冷启动保底池、各摊位按回执对账的实际累计曝光与缺口。
 
 ## 4. CLI 子命令约定
 

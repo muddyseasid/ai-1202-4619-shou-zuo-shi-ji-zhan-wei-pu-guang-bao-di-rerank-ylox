@@ -57,6 +57,8 @@ def load_crf_baseline_seed(
                 "crf_restriction_rules",
                 "crf_telemetry_feed",
                 "crf_issued_receipts",
+                "crf_coldstart_ledger",
+                "crf_exposure_settlements",
                 "crf_runtime_state",
             ):
                 conn.execute(f"DELETE FROM {tbl}")

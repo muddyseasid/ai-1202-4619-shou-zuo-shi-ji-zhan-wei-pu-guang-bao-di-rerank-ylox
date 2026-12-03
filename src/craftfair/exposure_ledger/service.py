@@ -7,6 +7,7 @@ from craftfair.fair_query.contracts import CraftBoothParsedQuery
 from craftfair.permit_status_gate.contracts import CraftBoothVisibilitySnapshot
 from craftfair.quota_scheduler.contracts import CraftBoothRankingPlan
 from craftfair.exposure_ledger.contracts import CraftBoothEditionVector, CraftBoothReceiptCheck, ExposureReceipt
+from craftfair.exposure_ledger.guarantee_store import CraftBoothGuaranteeStore
 from craftfair.exposure_ledger.lineup_audit import (
     crf_atomic_write_json,
     crf_build_receipt_id,
@@ -24,6 +25,7 @@ class CraftBoothStaleReceiptError(RuntimeError):
 class CraftBoothAuditService:
     def __init__(self, crf_conn: sqlite3.Connection) -> None:
         self._crf_conn = crf_conn
+        self._crf_guarantee = CraftBoothGuaranteeStore(crf_conn)
 
     def read_crf_editions(self) -> CraftBoothEditionVector:
         crf_rows = self._crf_conn.execute("SELECT crf_domain_slot, crf_generation FROM crf_edition_ledger").fetchall()
@@ -70,6 +72,8 @@ class CraftBoothAuditService:
                     crf_rid,
                 ),
             )
+            # 回执签发即按实际入选名单对账；同回执重复签发幂等，不重复累计曝光。
+            crf_settle = self._crf_guarantee.settle_crf_receipt(crf_rid, crf_cat_gen, crf_iids, crf_at)
         crf_slip = ExposureReceipt(
             crf_receipt_id=crf_rid,
             crf_issued_at=crf_at,
@@ -79,6 +83,8 @@ class CraftBoothAuditService:
             crf_edition_digest=crf_dig,
             crf_item_ids=crf_iids,
             crf_feedback_cnt=0,
+            crf_settled_ids=crf_settle.crf_settled_ids,
+            crf_settlement_duplicate=crf_settle.crf_duplicate,
         )
         if crf_export is not None:
             crf_atomic_write_json(crf_export, crf_slip.serialize_crf_receipt())
@@ -93,6 +99,11 @@ class CraftBoothAuditService:
         if crf_row is None:
             return None
         crf_ed = json.loads(crf_row[4])
+        crf_settle_rows = self._crf_conn.execute(
+            "SELECT booth_id FROM crf_exposure_settlements WHERE crf_receipt_id = ? ORDER BY booth_id ASC",
+            (crf_receipt_id,),
+        ).fetchall()
+        crf_settled = tuple(str(r[0]) for r in crf_settle_rows)
         return ExposureReceipt(
             crf_receipt_id=crf_row[0],
             crf_issued_at=crf_row[1],
@@ -107,6 +118,7 @@ class CraftBoothAuditService:
             crf_edition_digest=crf_row[5],
             crf_item_ids=tuple(json.loads(crf_row[6])),
             crf_feedback_cnt=int(crf_row[7]),
+            crf_settled_ids=crf_settled,
         )
 
     def verify_crf_receipt(self, crf_receipt_id: str) -> CraftBoothReceiptCheck:

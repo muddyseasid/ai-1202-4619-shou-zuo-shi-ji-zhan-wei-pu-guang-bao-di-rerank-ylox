@@ -14,8 +14,8 @@
 | M3 | 许可吊销与出摊窗口 | 按半开出摊时段与市集许可状态拦截吊销或歇业摊位。 | `src/craftfair/permit_status_gate/contracts.py`, `src/craftfair/permit_status_gate/license_guard.py`, `src/craftfair/permit_status_gate/service.py` | `tests/test_permit_status_gate.py` |
 | M4 | 题材与片区双路召回 | 融合题材倒排与展区热度通道并执行 IPS 曝光去偏。 | `src/craftfair/booth_recall/contracts.py`, `src/craftfair/booth_recall/genre_recall.py`, `src/craftfair/booth_recall/service.py` | `tests/test_booth_recall.py` |
 | M5 | 停留客流双时点观测 | 读取双时点合规的摊位停留时长，防止未来时段客流穿越。 | `src/craftfair/footfall_signals/contracts.py`, `src/craftfair/footfall_signals/dwell_feed.py`, `src/craftfair/footfall_signals/service.py` | `tests/test_footfall_signals.py` |
-| M6 | 长尾保底与最大余额重排 | 以防溢出温度校准和最大余额配额法保障新锐匠人保底槽位。 | `src/craftfair/quota_scheduler/contracts.py`, `src/craftfair/quota_scheduler/tail_guarantee.py`, `src/craftfair/quota_scheduler/service.py` | `tests/test_quota_scheduler.py` |
-| M7 | 曝光配额回执核验 | 签发绑定配额守恒校验与摊位世代的回执并拦截旧单。 | `src/craftfair/exposure_ledger/contracts.py`, `src/craftfair/exposure_ledger/lineup_audit.py`, `src/craftfair/exposure_ledger/service.py` | `tests/test_exposure_ledger.py` |
+| M6 | 长尾保底与最大余额重排 | 以防溢出温度校准和最大余额配额法保障新锐匠人保底槽位，并按回执缺口做冷启动预留重排。 | `src/craftfair/quota_scheduler/contracts.py`, `src/craftfair/quota_scheduler/tail_guarantee.py`, `src/craftfair/quota_scheduler/service.py` | `tests/test_quota_scheduler.py`, `tests/test_coldstart_guarantee.py` |
+| M7 | 曝光配额回执核验 | 签发绑定配额守恒校验与摊位世代的回执并拦截旧单，按实际入选累计新锐曝光并维护世代隔离的保底池。 | `src/craftfair/exposure_ledger/contracts.py`, `src/craftfair/exposure_ledger/lineup_audit.py`, `src/craftfair/exposure_ledger/service.py`, `src/craftfair/exposure_ledger/guarantee_store.py` | `tests/test_exposure_ledger.py`, `tests/test_guarantee_store.py`, `tests/test_guarantee_end_to_end.py` |
 
 ## 深度陷阱登记表
 
@@ -33,3 +33,8 @@
 | TRAP-50 | 监测实验分组流量配比偏斜（SRM）及异常失败率，超阈值立即触发护栏告警与熔断 | `src/craftfair/footfall_signals/dwell_feed.py` | `tests/test_footfall_signals.py::TestCraftBoothTelemetry::test_srm_guardrail_breach_detection` |
 | TRAP-53 | 上游词典、目录、禁售或遥测任一变更均推进对应世代位并向回执与审计模块实时传播 | `src/craftfair/exposure_ledger/service.py` | `tests/test_exposure_ledger.py::TestCraftBoothAudit::test_edition_vector_propagation` |
 | TRAP-54 | 脏查询、空白字符或过期凭据进入请求链时优雅退化并返回清晰可观测状态，不崩溃 | `src/craftfair/fair_query/service.py` | `tests/test_fair_query.py::TestCraftBoothLexicon::test_dirty_query_graceful_degradation` |
+| TRAP-55 | 新锐保底池按目录世代隔离：发布/回滚即重建新池，旧池冻结仅留审计，旧回执随世代漂移失效，曝光不跨世代串账 | `src/craftfair/exposure_ledger/guarantee_store.py` | `tests/test_guarantee_store.py::TestCraftBoothGuaranteeStore::test_publish_rebuilds_isolated_generation_pool` |
+| TRAP-56 | 曝光只在回执签发时按实际入选名单累计，同回执重复签发整体幂等（INSERT OR IGNORE），杜绝重放虚增配额 | `src/craftfair/exposure_ledger/guarantee_store.py` | `tests/test_guarantee_store.py::TestCraftBoothGuaranteeStore::test_same_receipt_settlement_is_idempotent` |
+| TRAP-57 | 冷启动保底先锁定预留槽、多样性通道仅用剩余名额：保底补位不挤掉最贴合查询的摊位，且名单长度严格不超单次上限 | `src/craftfair/quota_scheduler/tail_guarantee.py` | `tests/test_coldstart_guarantee.py::TestColdStartGuaranteeRanking::test_guarantee_keeps_most_relevant_in_lineup` |
+| TRAP-58 | 临近闭市（距出摊窗口结束 ≤2h）自动把单次保底预留从 1 槽提到 2 槽，闭市后回落；缺口大者优先、同缺口按相关度择优 | `src/craftfair/quota_scheduler/tail_guarantee.py` | `tests/test_coldstart_guarantee.py::TestColdStartGuaranteeRanking::test_near_closing_lifts_cap_to_two` |
+| TRAP-59 | 保底介入后在最终入选集合内重归一化校准概率，保证概率守恒（和为 1）且取值仍落在 [0,1] | `src/craftfair/quota_scheduler/tail_guarantee.py` | `tests/test_coldstart_guarantee.py::TestColdStartGuaranteeRanking::test_probabilities_renormalize_to_one` |

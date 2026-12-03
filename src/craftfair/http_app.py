@@ -33,6 +33,7 @@ CRF_ROUTES: Tuple[Dict[str, str], ...] = (
     {"method": "POST", "path": "/api/v1/breaker/reset", "summary": "重置保护熔断开关"},
     {"method": "GET", "path": "/api/v1/receipts/<receipt_id>", "summary": "核验历史回执是否仍与在线世代一致"},
     {"method": "POST", "path": "/api/v1/receipts/<receipt_id>/feedback", "summary": "提交绑定回执的业务反馈（陈旧回执返回 409）"},
+    {"method": "GET", "path": "/api/v1/guarantee/ledger", "summary": "查看新锐摊位冷启动保底池与按回执对账的实际曝光"},
 )
 
 
@@ -152,6 +153,10 @@ class CraftBoothRequestHandler(BaseHTTPRequestHandler):
                 layer=layer,
             )
             self._send_crf_json(HTTPStatus.OK, result)
+            return
+
+        if route == "/api/v1/guarantee/ledger":
+            self._send_crf_json(HTTPStatus.OK, self._pipe.read_crf_guarantee_ledger())
             return
 
         if route.startswith("/api/v1/receipts/"):

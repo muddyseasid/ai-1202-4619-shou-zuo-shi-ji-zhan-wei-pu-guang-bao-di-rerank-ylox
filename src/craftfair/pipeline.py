@@ -14,6 +14,7 @@ from craftfair.booth_recall.service import CraftBoothRecallService
 from craftfair.footfall_signals.service import CraftBoothTelemetryService
 from craftfair.quota_scheduler.service import CraftBoothRankerService
 from craftfair.exposure_ledger.service import CraftBoothAuditService, CraftBoothStaleReceiptError
+from craftfair.exposure_ledger.guarantee_store import CraftBoothGuaranteeStore
 
 
 class BoothLineupPipeline:
@@ -30,6 +31,17 @@ class BoothLineupPipeline:
         self.crf_telemetry = CraftBoothTelemetryService(conn)
         self.crf_ranker = CraftBoothRankerService(conn)
         self.crf_audit = CraftBoothAuditService(conn)
+        self.crf_guarantee = CraftBoothGuaranteeStore(conn)
+        # 为初始目录世代补登保底池（幂等），保证未经过发布的基线新锐摊位同样进入保底。
+        self._register_crf_generation_pool(self.crf_catalog.current_crf_cat_gen(), at="2026-12-01T00:00:00Z")
+
+    def _register_crf_generation_pool(self, crf_cat_gen: int, at: str) -> None:
+        """按指定目录世代的在线目录登记新锐保底池（发布/回滚/初始化共用）。"""
+        self.crf_guarantee.register_crf_generation_pool(
+            crf_cat_gen,
+            self.crf_catalog.list_crf_items(),
+            at,
+        )
 
     def read_crf_status(self) -> Dict[str, Any]:
         """汇总数据库模式、表记录数、四维世代与熔断状态。"""
@@ -105,6 +117,8 @@ class BoothLineupPipeline:
                 "outcome_code": plan_data["outcome_code"],
                 "booth_lineup": plan_data["booth_lineup"],
                 "quota_allocation": plan_data["quota_allocation"],
+                "coldstart_guarantee": plan_data["coldstart_guarantee"],
+                "exposure_settlement": slip.serialize_crf_receipt()["exposure_settlement"],
                 "experiment_arm": plan_data["experiment_arm"],
                 "breaker_tripped": plan_data["breaker_tripped"],
                 "breaker_reason": plan_data["breaker_reason"],
@@ -142,6 +156,8 @@ class BoothLineupPipeline:
     ) -> Dict[str, Any]:
         with self.crf_lock:
             edition = self.crf_catalog.publish_crf_batch(batch_id, expected_generation, at)
+            # 新锐摊位随目录发布进入保底：为新世代登记全新保底池，旧池与旧回执随之失效。
+            self._register_crf_generation_pool(edition.crf_generation, at)
             return edition.serialize_crf_edition()
 
     def restore_crf_catalog_generation(
@@ -152,11 +168,26 @@ class BoothLineupPipeline:
     ) -> Dict[str, Any]:
         with self.crf_lock:
             edition = self.crf_catalog.restore_crf_generation(target_generation, expected_generation, at)
+            # 回滚同样落定新世代并重建保底池，世代单调递增，旧回执继续被漂移拦截。
+            self._register_crf_generation_pool(edition.crf_generation, at)
             return edition.serialize_crf_edition()
 
     def list_crf_catalog_items(self) -> List[Dict[str, Any]]:
         with self.crf_lock:
             return [it.serialize_crf_item() for it in self.crf_catalog.list_crf_items()]
+
+    def read_crf_guarantee_ledger(self) -> Dict[str, Any]:
+        """读取当前目录世代的新锐保底池与实际入选累计曝光，供运营对账与巡检。"""
+        with self.crf_lock:
+            crf_gen = self.crf_catalog.current_crf_cat_gen()
+            crf_pool = self.crf_guarantee.list_crf_pool(crf_gen)
+            return {
+                "service": "craftfair",
+                "catalog_generation": crf_gen,
+                "floor_exposures": self.crf_guarantee._crf_floor,
+                "entries": [e.serialize_crf_guarantee() for e in crf_pool],
+                "pool_summary": self.crf_guarantee.summarize_crf_pools(),
+            }
 
     def set_crf_restriction(self, payload: Dict[str, Any], at: str) -> Dict[str, Any]:
         with self.crf_lock:

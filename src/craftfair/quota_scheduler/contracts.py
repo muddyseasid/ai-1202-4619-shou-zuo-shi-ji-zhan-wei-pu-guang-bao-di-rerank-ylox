@@ -58,12 +58,14 @@ class CraftBoothRankingPlan:
     crf_tripped: bool = False
     crf_trip_msg: str = ""
     crf_answer: str = ""
+    crf_guarantee: Dict[str, Any] = field(default_factory=dict)
 
     def serialize_crf_plan(self) -> Dict[str, Any]:
         return {
             "outcome_code": self.crf_outcome_code,
             "booth_lineup": [e.serialize_crf_entry() for e in self.crf_entries],
             "quota_allocation": dict(self.crf_quotas),
+            "coldstart_guarantee": dict(self.crf_guarantee),
             "experiment_arm": self.crf_exp_arm,
             "breaker_tripped": self.crf_tripped,
             "breaker_reason": self.crf_trip_msg,
